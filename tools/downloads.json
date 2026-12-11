@@ -1,0 +1,94 @@
+{
+ "clipmanager": [
+  {
+   "file": "ClipManager-Setup-1.0.0-win-x64.exe",
+   "bytes": 48721375
+  }
+ ],
+ "filesync": [
+  {
+   "file": "FileSync-Setup-1.0.0-win-x64.exe",
+   "bytes": 56375181
+  }
+ ],
+ "installguardian": [
+  {
+   "file": "InstallGuardian-Setup-1.0.0-win-x64.exe",
+   "bytes": 47686067
+  }
+ ],
+ "mockdatastudio": [
+  {
+   "file": "MockDataStudio-Setup-0.1.1-win-x64.exe",
+   "bytes": 57299969
+  }
+ ],
+ "networkingmonitor": [
+  {
+   "file": "NetworkingMonitor-Setup-1.0.0-win-x64.exe",
+   "bytes": 55691534
+  }
+ ],
+ "nextsourcetree": [
+  {
+   "file": "NextSourceTree-Setup-0.1.0-win-x64.exe",
+   "bytes": 4417093
+  }
+ ],
+ "opencompare": [
+  {
+   "file": "OpenCompare-Setup-0.1.0-win-x64.exe",
+   "bytes": 5152091
+  }
+ ],
+ "openfiletreesize": [
+  {
+   "file": "OpenFileTreeSize-Setup-0.1.3-win-x64.exe",
+   "bytes": 5982259
+  },
+  {
+   "file": "openfiletreesize_0.1.3_amd64.deb",
+   "bytes": 7990632
+  }
+ ],
+ "openprintmanager": [
+  {
+   "file": "OpenPrintManager-Setup-0.2.0-win-x64.exe",
+   "bytes": 2323493
+  }
+ ],
+ "opentoolpartition": [
+  {
+   "file": "OpenToolPartition-Setup-1.0.0-win-x64.exe",
+   "bytes": 4555972
+  }
+ ],
+ "photomanager": [
+  {
+   "file": "PhotoManager-Setup-1.0.0-win-x64.exe",
+   "bytes": 75362997
+  }
+ ],
+ "projectatlas": [
+  {
+   "file": "ProjectAtlas-Setup-0.1.0-win-x64.exe",
+   "bytes": 11768437
+  }
+ ],
+ "toolbar": [
+  {
+   "file": "ToolBar-Setup-1.0.0-win-x64.exe",
+   "bytes": 54232830
+  }
+ ],
+ "videoimport": [
+  {
+   "file": "VideoImport-Setup-1.0.0-win-x64.exe",
+   "bytes": 60904596
+  },
+  {
+   "file": "VideoImport-Mobile-1.02-release-20261204.apk",
+   "bytes": 53880103
+  }
+ ]
+}

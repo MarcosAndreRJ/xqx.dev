@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xqx.com.br/sitemap.xml

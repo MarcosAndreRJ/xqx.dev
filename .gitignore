@@ -1,0 +1,7 @@
+# Copia de trabalho do SVN antigo
+.svn/
+# Instaladores (binarios grandes): ficam no servidor e na pasta de origem, nao no Git
+Downloads/*
+!Downloads/.gitkeep
+__pycache__/
+*.pyc
