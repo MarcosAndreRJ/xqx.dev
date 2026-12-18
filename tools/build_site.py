@@ -105,9 +105,10 @@ def card_sw(slug, prefix=""):
         plat = kind(main["file"])[0]
         tag = '<span class="tag ok">Disponível</span>'
         meta = "%s · v%s · %s" % (plat, ver(main["file"]), size(main["bytes"]))
-        acts = ('<a class="btn btn-primary" href="%sDownloads/%s" download>%s Baixar</a>'
+        # o download passa pela pagina do produto (Laravel), que conta e controla o acesso
+        acts = ('<a class="btn btn-primary" href="%sprodutos/%s.html">%s Baixar</a>'
                 '<a class="btn btn-line" href="%sprodutos/%s.html">Detalhes</a>') % (
-                prefix, urllib.parse.quote(main["file"]), ICON["dl"], prefix, slug)
+                prefix, slug, ICON["dl"], prefix, slug)
     else:
         tag = '<span class="tag soon">Em breve</span>'
         meta = "Download em breve"
