@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $__env->yieldContent('title', 'XQX Tech Solutions') }}</title>
-<meta name="description" content="{{ $__env->yieldContent('description', 'Softwares e soluções digitais da XQX Tech Solutions. Tecnologia que vende.') }}">
+<title>{!! $__env->yieldContent('title', 'XQX Tech Solutions') !!}</title>
+<meta name="description" content="{!! $__env->yieldContent('description', 'Softwares e soluções digitais da XQX Tech Solutions. Tecnologia que vende.') !!}">
 <link rel="canonical" href="{{ $__env->yieldContent('canonical', url()->current()) }}">
 <meta name="theme-color" content="#1747d6">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="XQX Tech Solutions">
-<meta property="og:title" content="{{ $__env->yieldContent('title', 'XQX Tech Solutions') }}">
-<meta property="og:description" content="{{ $__env->yieldContent('description', 'Softwares e soluções digitais da XQX Tech Solutions. Tecnologia que vende.') }}">
+<meta property="og:title" content="{!! $__env->yieldContent('title', 'XQX Tech Solutions') !!}">
+<meta property="og:description" content="{!! $__env->yieldContent('description', 'Softwares e soluções digitais da XQX Tech Solutions. Tecnologia que vende.') !!}">
 <meta property="og:url" content="{{ $__env->yieldContent('canonical', url()->current()) }}">
 <meta property="og:image" content="{{ asset('assets/img/xqx-og.png') }}">
 <meta name="twitter:card" content="summary_large_image">

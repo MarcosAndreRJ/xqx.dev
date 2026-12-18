@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductDownload;
 use App\Models\ProductScreenshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -90,7 +91,25 @@ class PublicProductTest extends TestCase
         $this->get('/produtos/clipmanager')->assertOk()->assertDontSee('Telas do programa');
     }
 
-    public function test_user_text_is_escaped(): void
+    public function test_legacy_plain_text_is_escaped_and_becomes_paragraphs(): void
+    {
+        $product = Product::factory()->published()->create([
+            'slug' => 'clipmanager',
+            'name' => 'ClipManager',
+            'tagline' => null,
+        ]);
+        // Texto antigo gravado direto no banco, sem passar pelo sanitizador.
+        DB::table('products')->where('id', $product->id)->update([
+            'description' => "Use 1 < 2 & \"aspas\"\nlinha 2\n\nsegundo paragrafo",
+        ]);
+
+        $this->get('/produtos/clipmanager')
+            ->assertOk()
+            ->assertSee('Use 1 &lt; 2 &amp; &quot;aspas&quot;<br />', false)
+            ->assertSee('<p>segundo paragrafo</p>', false);
+    }
+
+    public function test_script_in_description_never_reaches_the_page(): void
     {
         Product::factory()->published()->create([
             'slug' => 'clipmanager',
@@ -101,10 +120,31 @@ class PublicProductTest extends TestCase
 
         $this->get('/produtos/clipmanager')
             ->assertOk()
-            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
-            ->assertDontSee('<script>alert(1)</script>', false)
-            ->assertSee('linha 2')
-            ->assertSee('<br />', false);
+            ->assertDontSee('<script>alert(1)', false)
+            ->assertDontSee('alert(1)', false)
+            ->assertSee('linha 2');
+    }
+
+    public function test_formatted_description_is_rendered_as_html(): void
+    {
+        Product::factory()->published()->create([
+            'slug' => 'clipmanager',
+            'name' => 'ClipManager',
+            'tagline' => null,
+            'description' => '<h2>Recursos</h2><p>Use <strong>atalhos</strong> e <a href="https://exemplo.com" onclick="x()">site</a>.</p>'
+                .'<ul><li>Rápido</li></ul><script>alert(1)</script>',
+        ]);
+
+        $this->get('/produtos/clipmanager')
+            ->assertOk()
+            ->assertSee('<div class="prose">', false)
+            ->assertSee('<h2>Recursos</h2>', false)
+            ->assertSee('<strong>atalhos</strong>', false)
+            ->assertSee('<ul><li>Rápido</li></ul>', false)
+            ->assertSee('<a href="https://exemplo.com" target="_blank" rel="noopener noreferrer">site</a>', false)
+            ->assertDontSee('onclick="x()"', false)
+            ->assertDontSee('alert(1)', false)
+            ->assertDontSee('&lt;h2&gt;', false);
     }
 
     public function test_listing_shows_published_and_soon_but_not_draft(): void

@@ -51,7 +51,7 @@ class ProductPageController extends Controller
             ->limit(4)
             ->get();
 
-        $description = $product->tagline ?: Str::limit(trim(strip_tags((string) $product->description)), 155);
+        $description = $product->tagline ?: Str::limit(trim(html_entity_decode(strip_tags((string) $product->description), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 155);
         if ($description === '') {
             $description = $product->name.': software da XQX Tech Solutions.';
         }

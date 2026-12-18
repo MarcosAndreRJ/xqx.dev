@@ -9,15 +9,29 @@
 </head>
 <body class="auth-body">
     <main class="auth-card">
-        <div class="auth-brand">XQX</div>
-        <h1>Área administrativa</h1>
+        <div class="auth-brand">
+            <span class="brand-mark">XQX</span>
+            <div class="auth-brand-text">
+                <strong>Área administrativa</strong>
+                <span>Acesso restrito</span>
+            </div>
+        </div>
+
+        <h1>Entrar</h1>
+        <p class="lead">Use o e-mail e a senha da sua conta.</p>
 
         @if (session('status'))
-            <div class="flash flash-success" role="status">{{ session('status') }}</div>
+            <div class="alert alert-success" role="status">
+                <span class="alert-icon" aria-hidden="true">&#10003;</span>
+                <div class="alert-body"><p>{{ session('status') }}</p></div>
+            </div>
         @endif
 
         @if ($errors->any())
-            <div class="flash flash-error" role="alert">{{ $errors->first() }}</div>
+            <div class="alert alert-error" role="alert">
+                <span class="alert-icon" aria-hidden="true">!</span>
+                <div class="alert-body"><p>{{ $errors->first() }}</p></div>
+            </div>
         @endif
 
         <form method="POST" action="{{ route('admin.login.store') }}" class="form">
@@ -35,6 +49,8 @@
 
             <button type="submit" class="btn btn-primary btn-block">Entrar</button>
         </form>
+
+        <p class="auth-foot">Acesso exclusivo para a equipe XQX.</p>
     </main>
 </body>
 </html>

@@ -91,22 +91,82 @@ class AdminAuthTest extends TestCase
         $this->assertGuest();
     }
 
+    /** Envia a troca de senha como o usuário logado e devolve a resposta. */
+    private function changePassword(User $user, string $newPassword)
+    {
+        return $this->actingAs($user)
+            ->from('/admin/senha')
+            ->post('/admin/senha', [
+                'current_password' => 'password',
+                'password' => $newPassword,
+                'password_confirmation' => $newPassword,
+            ]);
+    }
+
     public function test_password_change_works_and_clears_flag(): void
     {
         $user = $this->userWithFlag(true);
 
-        $this->actingAs($user)
-            ->post('/admin/senha', [
-                'current_password' => 'password',
-                'password' => 'nova-senha-forte-123',
-                'password_confirmation' => 'nova-senha-forte-123',
-            ])
-            ->assertRedirect(route('admin.dashboard'));
+        $this->changePassword($user, 'Tr0ca-Segura#2026x')
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHasNoErrors();
 
         $user->refresh();
 
         $this->assertFalse((bool) $user->must_change_password);
-        $this->assertTrue(Hash::check('nova-senha-forte-123', $user->password));
+        $this->assertTrue(Hash::check('Tr0ca-Segura#2026x', $user->password));
+    }
+
+    public function test_password_shorter_than_12_characters_is_rejected(): void
+    {
+        $user = $this->userWithFlag(true);
+
+        $this->changePassword($user, 'Abcdefgh1!')
+            ->assertRedirect('/admin/senha')
+            ->assertSessionHasErrors(['password' => 'A senha precisa ter pelo menos 12 caracteres.']);
+
+        $this->assertTrue((bool) $user->fresh()->must_change_password);
+    }
+
+    public function test_password_without_symbol_is_rejected(): void
+    {
+        $user = $this->userWithFlag(true);
+
+        $this->changePassword($user, 'Abcdefghij12x')
+            ->assertSessionHasErrors(['password' => 'A senha precisa ter pelo menos um símbolo (ex.: # ! - @).']);
+    }
+
+    public function test_password_containing_xqx_is_rejected(): void
+    {
+        $user = $this->userWithFlag(true);
+
+        $this->changePassword($user, 'Xqx-Senha#2026ab')
+            ->assertSessionHasErrors(['password' => 'A senha não pode conter "xqx".']);
+    }
+
+    public function test_password_containing_email_local_part_is_rejected(): void
+    {
+        $user = $this->userWithFlag(true);
+        $user->forceFill(['email' => 'joao.silva@example.com'])->save();
+
+        $this->changePassword($user, 'Joao.Silva#2026xy')
+            ->assertSessionHasErrors(['password' => 'A senha não pode conter a parte inicial do seu e-mail.']);
+    }
+
+    public function test_password_with_four_repeated_characters_is_rejected(): void
+    {
+        $user = $this->userWithFlag(true);
+
+        $this->changePassword($user, 'Tr0ca-Segura#2026xxxx')
+            ->assertSessionHasErrors(['password' => 'A senha não pode ter 4 ou mais caracteres iguais seguidos.']);
+    }
+
+    public function test_password_equal_to_current_is_rejected(): void
+    {
+        $user = $this->userWithFlag(true);
+
+        $this->changePassword($user, 'password')
+            ->assertSessionHasErrors('password');
     }
 
     public function test_password_change_rejects_mudar(): void

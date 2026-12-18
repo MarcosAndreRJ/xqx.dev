@@ -89,28 +89,49 @@
         var platformInput = form.querySelector('[name="platform"]');
         var versionInput = form.querySelector('[name="version"]');
         var progress = document.getElementById('dl-progress');
+        var meta = document.getElementById('dl-meta');
+        var percentLabel = document.getElementById('dl-percent');
+        var bytesLabel = document.getElementById('dl-bytes');
         var status = document.getElementById('dl-status');
         var submit = form.querySelector('button[type="submit"]');
+        var submitLabel = submit ? submit.textContent : '';
         var chunkUrl = form.getAttribute('data-chunk-url');
         var finishUrl = form.getAttribute('data-finish-url');
         var token = form.getAttribute('data-token');
 
-        function say(text) {
+        function say(text, isError) {
             if (status) {
                 status.textContent = text;
+                status.classList.toggle('is-error', !!isError);
             }
         }
 
-        function showProgress(value) {
+        function formatMB(bytes) {
+            return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+        }
+
+        // done e totalBytes em bytes; mostra barra, percentual e MB enviados.
+        function showProgress(done, totalBytes) {
+            var pct = totalBytes > 0 ? Math.min(100, (done / totalBytes) * 100) : 0;
             if (progress) {
                 progress.hidden = false;
-                progress.value = Math.min(99, Math.round(value));
+                progress.value = done >= totalBytes ? 100 : Math.min(99, Math.floor(pct));
+            }
+            if (meta) {
+                meta.hidden = false;
+            }
+            if (percentLabel) {
+                percentLabel.textContent = Math.floor(pct) + '%';
+            }
+            if (bytesLabel) {
+                bytesLabel.textContent = formatMB(done) + ' de ' + formatMB(totalBytes);
             }
         }
 
         function lock(busy) {
             if (submit) {
                 submit.disabled = busy;
+                submit.textContent = busy ? 'Enviando...' : submitLabel;
             }
         }
 
@@ -119,11 +140,11 @@
 
             var file = fileInput && fileInput.files && fileInput.files[0];
             if (!file) {
-                say('Escolha um arquivo.');
+                say('Escolha um arquivo.', true);
                 return;
             }
             if (file.size === 0) {
-                say('O arquivo está vazio.');
+                say('O arquivo está vazio.', true);
                 return;
             }
 
@@ -133,7 +154,7 @@
 
             lock(true);
             say('Enviando ' + file.name + '...');
-            showProgress(0);
+            showProgress(0, file.size);
 
             function sendNext() {
                 if (index >= total) {
@@ -153,10 +174,10 @@
                     body.append('chunk', blob, 'part.bin');
                     return body;
                 }, function (loaded) {
-                    showProgress(((start + loaded) / file.size) * 100);
+                    showProgress(start + loaded, file.size);
                 }).then(function () {
                     index++;
-                    showProgress((index / total) * 100);
+                    showProgress(Math.min(index * CHUNK_SIZE, file.size), file.size);
                     return sendNext();
                 });
             }
@@ -173,14 +194,14 @@
                 return postWithRetry(finishUrl, token, function () {
                     return body;
                 }, null).then(function () {
-                    showProgress(100);
+                    showProgress(file.size, file.size);
                     say('Instalador enviado. Atualizando a página...');
                     window.location.reload();
                 });
             }
 
             sendNext().catch(function (error) {
-                say(error.message || 'Falha no envio.');
+                say(error.message || 'Falha no envio.', true);
                 lock(false);
             });
         });

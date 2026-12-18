@@ -40,12 +40,14 @@
         @if ($product->tagline)
             <p class="lead">{{ $product->tagline }}</p>
         @endif
-        @if (filled($product->description))
-            <p>{!! nl2br(e($product->description)) !!}</p>
+        <div class="prose">
+        @if (filled($product->description_html))
+            {!! $product->description_html !!}
         @else
             <p>Descrição completa em breve.</p>
         @endif
-        <p><a class="btn btn-wa" href="{{ $waQuestion }}" target="_blank" rel="noopener">{!! $pages::icon('wa') !!} Tirar dúvidas no WhatsApp</a></p>
+        </div>
+        <p style="margin-top:32px"><a class="btn btn-wa" href="{{ $waQuestion }}" target="_blank" rel="noopener">{!! $pages::icon('wa') !!} Tirar dúvidas no WhatsApp</a></p>
     </div>
 
     @if ($product->screenshots->isNotEmpty())
